@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cotizador — Escuela de Ski</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --snow:#F7F9FB; --panel:#FFFFFF; --ink:#16232E; --slate:#5A6B78;
+    --line:#DCE3E8; --green:#2F7A4F; --blue:#1E5FA8; --red:#C23B22; --amber:#B8791A;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; background:var(--snow); color:var(--ink); font-family:'IBM Plex Sans', sans-serif; line-height:1.45; }
+  .wrap{ max-width:1080px; margin:0 auto; padding:32px 20px 64px; }
+  header{
+    display:flex; align-items:baseline; justify-content:space-between; gap:16px;
+    margin-bottom:28px; border-bottom:2px solid var(--ink); padding-bottom:16px;
+  }
+  h1{ font-family:'Big Shoulders Display', sans-serif; font-weight:800; font-size:clamp(32px,5vw,48px); margin:0; text-transform:uppercase; }
+  header p{ margin:0; color:var(--slate); font-size:14px; max-width:270px; text-align:right; }
+  .grid{ display:grid; grid-template-columns:1.15fr 0.85fr; gap:24px; align-items:start; }
+  @media (max-width:820px){ .grid{grid-template-columns:1fr;} }
+  .card{ background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:22px; }
+  .card + .card{ margin-top:20px; }
+  .card h2{ font-family:'Big Shoulders Display', sans-serif; font-weight:700; font-size:20px; margin:0 0 14px; text-transform:uppercase; }
+  label{ display:block; font-size:12px; color:var(--slate); margin-bottom:4px; }
+  input[type=text], input[type=date], input[type=time], select{
+    width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:3px;
+    font-family:inherit; font-size:14px; color:var(--ink); background:var(--snow);
+  }
+  input:focus, select:focus{ outline:2px solid var(--blue); outline-offset:1px; }
+  .field{ margin-bottom:14px; }
+  .bulk-grid{ display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px; align-items:end; margin-bottom:12px; }
+  @media (max-width:640px){ .bulk-grid{ grid-template-columns:1fr 1fr; } }
+  .price-list{ font-size:13px; color:var(--slate); margin:0; padding-left:0; list-style:none; }
+  .price-list li{ display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px dashed var(--line); }
+  .price-list li:last-child{ border-bottom:none; }
+  .socio-row{ display:flex; align-items:center; gap:10px; margin-top:16px; padding-top:14px; border-top:1px solid var(--line); }
+  .socio-row input{ width:auto; }
+  .socio-row label{ margin:0; font-size:13.5px; color:var(--ink); }
+  table{ width:100%; border-collapse:collapse; font-size:13.5px; }
+  th{ text-align:left; font-size:11px; color:var(--slate); font-weight:600; padding:6px 8px; border-bottom:1px solid var(--line); }
+  td{ padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  td input, td select{ padding:6px 8px; font-size:13.5px; }
+  .rm-btn{ background:none; border:none; color:var(--red); cursor:pointer; font-size:18px; line-height:1; padding:2px 6px; }
+  .add-btn{ margin-top:10px; background:var(--ink); color:#fff; border:none; border-radius:3px; padding:9px 14px; font-size:13px; font-weight:500; cursor:pointer; font-family:inherit; }
+  .add-btn:hover{ opacity:0.85; }
+  .special-tag{ display:inline-block; font-size:10.5px; font-weight:600; color:var(--amber); border:1px solid var(--amber); border-radius:2px; padding:1px 5px; margin-left:6px; }
+  .summary-sticky{ position:sticky; top:20px; }
+  .total-line{ display:flex; justify-content:space-between; align-items:baseline; padding:6px 0; font-size:14px; }
+  .total-line span:first-child{ color:var(--slate); }
+  .total-final{ border-top:2px solid var(--ink); margin-top:10px; padding-top:14px; display:flex; justify-content:space-between; align-items:baseline; }
+  .total-final span:first-child{ font-family:'Big Shoulders Display', sans-serif; font-weight:700; text-transform:uppercase; font-size:16px; }
+  .total-final .num{ font-family:'Big Shoulders Display', sans-serif; font-weight:800; font-size:32px; color:var(--red); }
+  .subhead{ font-size:11px; color:var(--slate); text-transform:uppercase; margin:16px 0 6px; }
+  .subhead:first-child{ margin-top:0; }
+  .sched-chip{ display:flex; justify-content:space-between; font-size:13px; padding:5px 0; border-bottom:1px dashed var(--line); gap:8px; }
+  .sched-chip:last-child{ border-bottom:none; }
+  .bill-line{ display:flex; justify-content:space-between; font-size:13px; padding:5px 0; }
+  .copy-btn{ width:100%; margin-top:16px; background:var(--green); color:#fff; border:none; border-radius:3px; padding:12px 14px; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit; transition:background 0.15s; }
+  .copy-btn.copied{ background:var(--blue); }
+  textarea#quoteText{ width:100%; margin-top:12px; min-height:170px; border:1px solid var(--line); border-radius:3px; padding:10px; font-family:'IBM Plex Sans', monospace; font-size:12.5px; color:var(--slate); background:var(--snow); resize:vertical; }
+  .hint{ font-size:12px; color:var(--slate); margin-top:6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Cotiza tus Clases de ski en Corralco</h1>
+    <p>Clases privadas — armá el horario y dejá que el cotizador calcule el mejor pack para tus clases de ski o snowboard.</p>
+  </header>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Cliente</h2>
+        <div class="field" style="margin-bottom:0">
+          <label for="clientName">Nombre del cliente</label>
+          <input type="text" id="clientName" placeholder="Nombre alumno" oninput="render()">
+        </div>
+        <div class="socio-row">
+          <input type="checkbox" id="socio" onchange="render()">
+          <label for="socio">Cliente Pass Plus (15% de descuento en packs normales)</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Lista de precios</h2>
+        <ul class="price-list" id="priceListView"></ul>
+        <p class="hint">Los packs normales (1, 2, 3, 4 y 6h) se pueden sumar entre días: si el total arma un pack más grande, se cobra ese precio en vez de sumar los chicos. La promo de 2h y los horarios especiales tienen precio fijo aparte y no se combinan.</p>
+      </div>
+
+      <div class="card">
+        <h2>Agregar varios días iguales</h2>
+        <p class="hint" style="margin-top:0">Mismo producto, mismo profe y misma hora, repetidos día por día.</p>
+        <div class="bulk-grid">
+          <div class="field" style="margin-bottom:0"><label for="bulkDate">Fecha inicio</label><input type="date" id="bulkDate"></div>
+          <div class="field" style="margin-bottom:0"><label for="bulkTime">Hora</label><input type="time" id="bulkTime" value="10:00"></div>
+          <div class="field" style="margin-bottom:0"><label for="bulkCount">Cant. de días</label><input type="text" id="bulkCount" value="5"></div>
+          <div class="field" style="margin-bottom:0"><label for="bulkProfe">Profe</label><input type="text" id="bulkProfe" placeholder="Ej: Tomás"></div>
+        </div>
+        <div class="field"><label for="bulkProduct">Producto</label><select id="bulkProduct"></select></div>
+        <button class="add-btn" onclick="bulkAddDays()">+ Agregar días con estos datos</button>
+      </div>
+
+      <div class="card">
+        <h2>Días y clases (horario)</h2>
+        <table id="dayTable">
+          <thead><tr><th style="width:19%">Fecha</th><th style="width:12%">Hora</th><th style="width:31%">Producto</th><th>Profe</th><th></th></tr></thead>
+          <tbody id="dayBody"></tbody>
+        </table>
+        <button class="add-btn" onclick="addDay()">+ Agregar día suelto</button>
+      </div>
+    </div>
+
+    <div class="summary-sticky">
+      <div class="card" style="border:1.5px dashed var(--amber);">
+        <h2 style="display:flex; align-items:center; gap:8px;">Desglose interno <span class="special-tag" style="margin-left:0;">NO enviar al cliente</span></h2>
+        <div class="field" style="margin-bottom:10px;">
+          <label for="payRate">Pago al profesor por hora</label>
+          <input type="text" id="payRate" value="28000" oninput="render()">
+        </div>
+        <div class="total-line"><span>Horas trabajadas (todas)</span><span id="intHours">0 h</span></div>
+        <div class="total-line"><span>Pago bruto a profesores</span><span id="intGross">$0</span></div>
+        <div class="total-line"><span>Retención honorarios (15,25%)</span><span id="intRetention">− $0</span></div>
+        <div class="total-line"><span>Ganancia líquida del profesor</span><span id="intProfeNet">$0</span></div>
+        <div class="total-line" style="margin-top:8px; padding-top:8px; border-top:1px solid var(--line);"><span>Venta total (c/IVA)</span><span id="intSaleGross">$0</span></div>
+        <div class="total-line"><span>IVA (19%) de la venta</span><span id="intIva">$0</span></div>
+        <div class="total-line"><span>Venta neta (sin IVA)</span><span id="intSaleNet">$0</span></div>
+        <div class="total-final"><span>Utilidad escuela</span><span class="num" id="intProfit" style="font-size:26px;">$0</span></div>
+        <p class="hint">Utilidad = venta neta (sin IVA) − pago bruto a los profesores. La retención no cambia el costo para la escuela, solo lo que recibe el profesor.</p>
+      </div>
+
+      <div class="card">
+        <h2>Resumen de cobro</h2>
+        <div class="total-line"><span>Días cargados</span><span id="sumDays">0</span></div>
+        <div class="total-line"><span>Horas totales</span><span id="sumHours">0 h</span></div>
+
+        <div class="subhead">Packs a facturar (combinados)</div>
+        <div id="comboLines"></div>
+
+        <div class="subhead">Promo / horarios especiales</div>
+        <div id="fixedLines"></div>
+
+        <div class="total-line" style="margin-top:10px;"><span>Descuento socio</span><span id="sumDiscount">− $0</span></div>
+        <div class="total-final"><span>Total</span><span class="num" id="sumTotal">$0</span></div>
+
+        <div class="subhead">Horario detallado</div>
+        <div id="dayChips"></div>
+
+        <button class="copy-btn" id="copyBtn" onclick="copyQuote()">Copiar cotización para el cliente</button>
+        <textarea id="quoteText" readonly></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PACKS = [
+  {key:'1h', label:'1 hora', hours:1, price:88000},
+  {key:'2h', label:'2 horas', hours:2, price:161000},
+  {key:'3h', label:'3 horas', hours:3, price:235000},
+  {key:'4h', label:'4 horas', hours:4, price:307000},
+  {key:'6h', label:'6 horas', hours:6, price:457000},
+];
+const PACKS_DESC = [...PACKS].sort((a,b)=>b.hours-a.hours); // para el algoritmo greedy, de mayor a menor
+const PROMO_2H     = {key:'2h_promo', label:'2 horas (promo -30%)',    hours:2, price:112700, fixed:true};
+const SPECIAL_911  = {key:'sp911',    label:'Horario especial 9–11am', hours:2, price:123000, fixed:true};
+const SPECIAL_1416 = {key:'sp1416',   label:'Horario especial 2–4pm',  hours:2, price:123000, fixed:true};
+const FIXED_PRODUCTS = [PROMO_2H, SPECIAL_911, SPECIAL_1416];
+const PRODUCTS = [...PACKS, ...FIXED_PRODUCTS];
+
+function findProduct(key){ return PRODUCTS.find(p=>p.key===key); }
+function fmt(n){ return '$' + Math.round(n).toLocaleString('es-CL'); }
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function addDaysISO(iso, n){ const d = new Date(iso+'T00:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+function fmtDate(iso){ if(!iso) return ''; const d = new Date(iso+'T00:00:00'); return d.toLocaleDateString('es-CL', {day:'2-digit', month:'2-digit'}); }
+
+let days = [ {date: todayISO(), time:'10:00', productKey:'2h', profe:''} ];
+
+function renderPriceList(){
+  const el = document.getElementById('priceListView');
+  el.innerHTML = PACKS.map(p=>`<li><span>${p.label}</span><span>${fmt(p.price)}</span></li>`).join('')
+    + `<li><span>2h promo -30% <span class="special-tag">FIJO</span></span><span>${fmt(PROMO_2H.price)}</span></li>`
+    + `<li><span>Horario especial (9-11 / 14-16, 2h) <span class="special-tag">FIJO</span></span><span>${fmt(SPECIAL_911.price)}</span></li>`;
+}
+function populateBulkProduct(){
+  document.getElementById('bulkProduct').innerHTML = PRODUCTS.map(p=>`<option value="${p.key}">${p.label} — ${fmt(p.price)}</option>`).join('');
+  document.getElementById('bulkDate').value = todayISO();
+}
+function productSelectHTML(selectedKey, onchangeCall){
+  return `<select onchange="${onchangeCall}">` +
+    PRODUCTS.map(p=>`<option value="${p.key}" ${p.key===selectedKey?'selected':''}>${p.label} — ${fmt(p.price)}</option>`).join('') +
+    `</select>`;
+}
+function renderDays(){
+  const body = document.getElementById('dayBody');
+  body.innerHTML = days.map((d,i)=>`
+    <tr>
+      <td><input type="date" value="${d.date}" oninput="updateDay(${i},'date',this.value)"></td>
+      <td><input type="time" value="${d.time}" oninput="updateDay(${i},'time',this.value)"></td>
+      <td>${productSelectHTML(d.productKey, `updateDay(${i},'productKey',this.value)`)}</td>
+      <td><input type="text" value="${d.profe}" placeholder="Opcional" oninput="updateDay(${i},'profe',this.value)"></td>
+      <td><button class="rm-btn" onclick="removeDay(${i})" title="Quitar">✕</button></td>
+    </tr>
+  `).join('');
+}
+function addDay(){
+  const lastDate = days.length ? days[days.length-1].date : todayISO();
+  days.push({date:lastDate, time:'10:00', productKey:'2h', profe:''});
+  renderDays(); render();
+}
+function removeDay(i){ days.splice(i,1); renderDays(); render(); }
+function updateDay(i,field,val){ days[i][field] = val; render(); }
+function bulkAddDays(){
+  const productKey = document.getElementById('bulkProduct').value;
+  const profe = document.getElementById('bulkProfe').value;
+  const time = document.getElementById('bulkTime').value || '10:00';
+  const startDate = document.getElementById('bulkDate').value || todayISO();
+  const count = Math.max(parseInt(document.getElementById('bulkCount').value)||0, 0);
+  for(let i=0;i<count;i++){ days.push({date: addDaysISO(startDate,i), time, productKey, profe}); }
+  renderDays(); render();
+}
+
+// Combina las horas de los packs normales en la mejor combinación (de mayor a menor pack)
+function comboForHours(totalHours){
+  let remaining = totalHours;
+  const breakdown = [];
+  for(const p of PACKS_DESC){
+    const count = Math.floor(remaining / p.hours);
+    if(count > 0){
+      breakdown.push({pack:p, count});
+      remaining -= count * p.hours;
+    }
+  }
+  return breakdown; // remaining siempre 0 porque hay pack de 1h
+}
+
+function render(){
+  const socio = document.getElementById('socio').checked;
+
+  // separar horario en: horas de packs normales (combinables) vs. items de precio fijo
+  let normalHours = 0;
+  const fixedItems = [];
+  days.forEach(d=>{
+    const p = findProduct(d.productKey);
+    if(p.fixed){ fixedItems.push({d,p}); }
+    else { normalHours += p.hours; }
+  });
+
+  const combo = comboForHours(normalHours);
+  let comboSubtotal = 0;
+  combo.forEach(c=>{ comboSubtotal += c.pack.price * c.count; });
+  const comboDiscount = socio ? comboSubtotal * 0.15 : 0;
+  const comboFinal = comboSubtotal - comboDiscount;
+
+  const fixedTotal = fixedItems.reduce((s,it)=>s+it.p.price,0);
+
+  const total = comboFinal + fixedTotal;
+  const totalHours = normalHours + fixedItems.reduce((s,it)=>s+it.p.hours,0);
+
+  document.getElementById('sumDays').textContent = days.length;
+  document.getElementById('sumHours').textContent = totalHours + ' h';
+  document.getElementById('sumDiscount').textContent = '− ' + fmt(comboDiscount);
+  document.getElementById('sumTotal').textContent = fmt(total);
+
+  // Desglose interno: costo profesores, IVA, utilidad
+  const payRate = parseFloat(document.getElementById('payRate').value) || 0;
+  const grossPay = totalHours * payRate;
+  const retention = grossPay * 0.1525;
+  const profeNet = grossPay - retention;
+  const saleGross = total;
+  const saleNet = saleGross / 1.19;
+  const iva = saleGross - saleNet;
+  const profit = saleNet - grossPay;
+
+  document.getElementById('intHours').textContent = totalHours + ' h';
+  document.getElementById('intGross').textContent = fmt(grossPay);
+  document.getElementById('intRetention').textContent = '− ' + fmt(retention);
+  document.getElementById('intProfeNet').textContent = fmt(profeNet);
+  document.getElementById('intSaleGross').textContent = fmt(saleGross);
+  document.getElementById('intIva').textContent = fmt(iva);
+  document.getElementById('intSaleNet').textContent = fmt(saleNet);
+  document.getElementById('intProfit').textContent = fmt(profit);
+
+  document.getElementById('comboLines').innerHTML = combo.length
+    ? combo.map(c=>`<div class="bill-line"><span>${c.count}× pack ${c.pack.label}</span><span>${fmt(c.pack.price*c.count)}</span></div>`).join('')
+    : '<div class="hint">Sin horas de packs normales.</div>';
+
+  document.getElementById('fixedLines').innerHTML = fixedItems.length
+    ? fixedItems.map(it=>`<div class="bill-line"><span>${fmtDate(it.d.date)} · ${it.p.label}</span><span>${fmt(it.p.price)}</span></div>`).join('')
+    : '<div class="hint">Ninguno.</div>';
+
+  document.getElementById('dayChips').innerHTML = days.map(d=>{
+    const p = findProduct(d.productKey);
+    return `<div class="sched-chip"><span>${fmtDate(d.date)} ${d.time} · ${p.label}${d.profe? ' · '+d.profe:''}</span></div>`;
+  }).join('') || '<div class="hint">Agregá al menos un día.</div>';
+
+  window._quoteData = { clientName: document.getElementById('clientName').value, socio, totalHours, combo, comboSubtotal, comboDiscount, fixedItems, fixedTotal, total, days };
+}
+
+function copyQuote(){
+  const q = window._quoteData;
+  const name = q.clientName || 'Cliente';
+  let lines = [];
+  lines.push('Cotización de clases privadas — '+name);
+  lines.push('');
+  lines.push('Horario:');
+  q.days.forEach(d=>{
+    const p = findProduct(d.productKey);
+    lines.push('• '+fmtDate(d.date)+' '+d.time+': '+p.label+(d.profe? ' con '+d.profe:''));
+  });
+  lines.push('');
+  lines.push('Cobro:');
+  q.combo.forEach(c=>{ lines.push('• '+c.count+'x pack '+c.pack.label+' — '+fmt(c.pack.price*c.count)); });
+  q.fixedItems.forEach(it=>{ lines.push('• '+it.p.label+' ('+fmtDate(it.d.date)+') — '+fmt(it.p.price)); });
+  if(q.comboDiscount>0) lines.push('Descuento socio: -'+fmt(q.comboDiscount));
+  lines.push('');
+  lines.push('Total a pagar: '+fmt(q.total));
+  const text = lines.join('\n');
+  document.getElementById('quoteText').value = text;
+
+  const btn = document.getElementById('copyBtn');
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.textContent = 'Copiado ✓'; btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent='Copiar cotización para el cliente'; btn.classList.remove('copied'); }, 1800);
+  }).catch(()=>{ btn.textContent = 'Seleccioná el texto de abajo'; });
+}
+
+renderPriceList();
+populateBulkProduct();
+renderDays();
+render();
+</script>
+</body>
+</html>
